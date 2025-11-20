@@ -1,0 +1,24 @@
+@import "tailwindcss";
+@reference "tailwindcss/utilities";
+
+:root {
+  color-scheme: dark;
+}
+
+/* Base styles */
+body {
+  @apply bg-black text-white antialiased;
+}
+
+/* Typography */
+.heading-xl {
+  @apply text-xl font-semibold tracking-tight;
+}
+
+.heading-lg {
+  @apply text-lg font-semibold tracking-tight;
+}
+
+.text-subtle {
+  @apply text-xs text-neutral-400;
+}
