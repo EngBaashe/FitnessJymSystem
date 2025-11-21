@@ -1,40 +1,36 @@
-import { jsxDEV } from "react/jsx-dev-runtime";
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect } from 'react';
+
 const UIContext = createContext(null);
+
 const UIProvider = ({ children }) => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [theme, setTheme] = useState("dark");
+  const [theme, setTheme] = useState('dark');
+
   useEffect(() => {
-    if (theme === "dark") {
-      document.documentElement.classList.add("dark");
+    if (theme === 'dark') {
+      document.documentElement.classList.add('dark');
     } else {
-      document.documentElement.classList.remove("dark");
+      document.documentElement.classList.remove('dark');
     }
   }, [theme]);
-  const toggleSidebar = () => setSidebarCollapsed((p) => !p);
-  const toggleTheme = () => setTheme((t) => t === "dark" ? "light" : "dark");
-  return /* @__PURE__ */ jsxDEV(
-    UIContext.Provider,
-    {
-      value: {
-        sidebarCollapsed,
-        toggleSidebar,
-        theme,
-        toggleTheme
-      },
-      children
-    },
-    void 0,
-    false,
-    {
-      fileName: "<stdin>",
-      lineNumber: 21,
-      columnNumber: 5
-    }
+
+  const toggleSidebar = () => setSidebarCollapsed(prev => !prev);
+  const toggleTheme = () => setTheme(current => current === 'dark' ? 'light' : 'dark');
+
+  const value = {
+    sidebarCollapsed,
+    toggleSidebar,
+    theme,
+    toggleTheme
+  };
+
+  return (
+    <UIContext.Provider value={value}>
+      {children}
+    </UIContext.Provider>
   );
 };
+
 const useUI = () => useContext(UIContext);
-export {
-  UIProvider,
-  useUI
-};
+
+export { UIProvider, useUI };
