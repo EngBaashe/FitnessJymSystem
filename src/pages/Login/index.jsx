@@ -1,6 +1,5 @@
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import React, { useState } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
 
 const LoginPage = () => {
   const navigate = useNavigate();
@@ -17,18 +16,13 @@ const LoginPage = () => {
         <div className="absolute bottom-0 left-10 h-40 w-40 border border-neutral-900 rounded-full" />
       </div>
 
-      <motion.div
-        initial={{ opacity: 0, y: 26, scale: 0.96 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.28, ease: 'easeOut' }}
-        className="relative z-10 w-full max-w-xs sm:max-w-sm app-gradient-border rounded-3xl overflow-hidden"
-      >
+      <div className="relative z-10 w-full max-w-xs sm:max-w-sm border border-neutral-800 rounded-3xl overflow-hidden bg-neutral-950/90">
         <div className="bg-neutral-950/90 px-5 py-6 sm:px-7 sm:py-7">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="h-10 w-10 rounded-2xl bg-white text-black flex items-center justify-center text-sm font-semibold">
-              FJ
+          <div className="flex flex-col items-center mb-6">
+            <div className="h-16 w-16 rounded-full border-4 border-white/20 flex items-center justify-center mb-4 overflow-hidden">
+              <img src="/Logo/Logo, Sample.jpg" alt="Fitness Jym Logo" className="h-12 w-12 object-cover rounded-full" />
             </div>
-            <div>
+            <div className="text-center">
               <div className="text-[11px] uppercase tracking-[0.18em] text-neutral-400">
                 Fitness Jym
               </div>
@@ -70,8 +64,27 @@ const LoginPage = () => {
               Sign in
             </button>
           </form>
+
+          <div className="mt-4 space-y-2">
+            <div className="text-center">
+              <Link
+                to="/register"
+                className="text-[11px] text-neutral-400 hover:text-neutral-200 transition-colors"
+              >
+                Create new account
+              </Link>
+            </div>
+            <div className="text-center">
+              <Link
+                to="/forget-password"
+                className="text-[11px] text-neutral-400 hover:text-neutral-200 transition-colors"
+              >
+                Forgot password?
+              </Link>
+            </div>
+          </div>
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 };

@@ -6,7 +6,7 @@ import { useUI } from '../context/UIContext.jsx';
 
 const Layout = () => {
   const location = useLocation();
-  const { sidebarCollapsed } = useUI();
+  const { sidebarCollapsed, mobileSidebarOpen, toggleMobileSidebar, closeMobileSidebar } = useUI();
 
   const getPageTitle = () => {
     if (location.pathname === '/dashboard') return 'Overview';
@@ -14,39 +14,61 @@ const Layout = () => {
   };
 
   return (
-    <div className="h-screen flex bg-black text-white overflow-hidden">
-      <Sidebar />
+    <div className="h-screen flex bg-white dark:bg-black text-black dark:text-white overflow-hidden">
+      {/* Mobile Sidebar Overlay */}
+      {mobileSidebarOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/50 md:hidden"
+          onClick={closeMobileSidebar}
+        >
+          <div className="absolute left-0 top-0 h-full w-64" onClick={(e) => e.stopPropagation()}>
+            <Sidebar />
+          </div>
+        </div>
+      )}
+
+      {/* Desktop Sidebar */}
+      <div className="hidden md:block">
+        <Sidebar />
+      </div>
 
       <div className="flex-1 flex flex-col">
-        <header className="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-neutral-800 bg-black/70 backdrop-blur-md">
+        <header className="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-gray-200 dark:border-neutral-700 bg-white/70 dark:bg-black/70 backdrop-blur-md">
           <div className="flex items-center gap-3">
-            <div className="h-9 w-9 rounded-full border border-neutral-700 flex items-center justify-center text-xs font-semibold">
+            {/* Hamburger Menu for Mobile */}
+            <button
+              onClick={toggleMobileSidebar}
+              className="md:hidden h-8 w-8 rounded-full border border-gray-300 dark:border-neutral-700 flex items-center justify-center text-sm hover:border-gray-500 dark:hover:border-neutral-500 transition-colors"
+            >
+              ☰
+            </button>
+            <div className="h-9 w-9 rounded-full border border-gray-300 dark:border-neutral-600 flex items-center justify-center text-xs font-semibold">
               FJ
             </div>
             <div className="flex flex-col">
-              <span className="text-xs text-neutral-400 uppercase tracking-[0.18em]">
+              <span className="text-xs text-gray-500 dark:text-neutral-400 uppercase tracking-[0.18em]">
                 Fitness Jym
               </span>
-              <span className="text-sm text-neutral-200">
+              <span className="text-base text-gray-700 dark:text-neutral-200">
                 {getPageTitle()}
               </span>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
-            <button className="hidden sm:inline-flex text-xs px-3 py-1.5 rounded-full border border-neutral-700 hover:border-neutral-500 transition-colors">
+            <button className="hidden sm:inline-flex text-xs px-3 py-1.5 rounded-full border border-gray-300 dark:border-neutral-700 hover:border-gray-500 dark:hover:border-neutral-500 transition-colors">
               Today • {new Date().toLocaleDateString()}
             </button>
             <Link
               to="/settings"
-              className="h-8 w-8 rounded-full bg-neutral-900 border border-neutral-700 flex items-center justify-center text-xs hover:border-neutral-400 transition-colors"
+              className="h-8 w-8 rounded-full bg-gray-100 dark:bg-neutral-900 border border-gray-300 dark:border-neutral-600 flex items-center justify-center text-xs hover:border-gray-500 dark:hover:border-neutral-400 transition-colors"
             >
               ⚙
             </Link>
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto app-scrollbar-thin bg-gradient-to-b from-black via-black to-neutral-950">
+        <main className="flex-1 overflow-y-auto app-scrollbar-thin bg-gradient-to-b from-white via-white to-gray-100 dark:from-black dark:via-black dark:to-neutral-950">
           <AnimatePresence mode="wait">
             <motion.div
               key={location.pathname}
@@ -54,7 +76,7 @@ const Layout = () => {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.25, ease: 'easeOut' }}
-              className="h-full px-4 sm:px-6 py-3 sm:py-4"
+              className="h-full container mx-auto px-4 sm:px-6 py-3 sm:py-4"
             >
               <Outlet />
             </motion.div>

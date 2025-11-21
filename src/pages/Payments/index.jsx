@@ -1,35 +1,65 @@
 import React, { useMemo, useState } from 'react';
-import { payments } from '../../api';
+import { payments, members } from '../../api';
+import { exportToCSV } from '../../utils/exportUtils';
 import SectionHeader from '../../components/SectionHeader.jsx';
 import Table from '../../components/Table.jsx';
-import Badge from '../../components/Badge.jsx';
 import Pagination from '../../components/Pagination.jsx';
+import SearchBar from '../../components/SearchBar.jsx';
 
 const PaymentsPage = () => {
-  const [statusFilter, setStatusFilter] = useState('All');
+  const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
 
   const perPage = 10;
-  const statusFilters = ['All', 'Paid', 'Pending', 'Overdue'];
 
   const filtered = useMemo(() => {
-    return payments.filter((payment) =>
-      statusFilter === 'All' ? true : payment.status === statusFilter
-    );
-  }, [statusFilter]);
+    return payments.filter((payment) => {
+      const member = members.find(m => m.member_id === payment.member_id);
+      const memberName = member ? member.full_name : '';
+      const matchesQuery = query === '' ||
+        memberName.toLowerCase().includes(query.toLowerCase()) ||
+        payment.payment_type.toLowerCase().includes(query.toLowerCase());
+      return matchesQuery;
+    });
+  }, [query]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
   const pageItems = filtered.slice((page - 1) * perPage, page * perPage);
 
+  const handleExport = () => {
+    // Export current filtered data (not just current page)
+    exportToCSV(filtered, columns, `payments-export-${new Date().toISOString().split('T')[0]}.csv`);
+  };
+
   const columns = [
-    { key: 'member', label: 'Member' },
-    { key: 'amount', label: 'Amount' },
-    { key: 'date', label: 'Date' },
-    { key: 'method', label: 'Method' },
     {
-      key: 'status',
-      label: 'Status',
-      render: (value) => <Badge status={value} />
+      key: 'member',
+      label: 'Member',
+      render: (value, row) => {
+        const member = members.find(m => m.member_id === row.member_id);
+        return member ? member.full_name : 'Unknown';
+      }
+    },
+    {
+      key: 'amount',
+      label: 'Amount',
+      render: (value, row) => `${row.currency} ${value}`
+    },
+    { key: 'payment_date', label: 'Date' },
+    { key: 'payment_type', label: 'Type' },
+    {
+      key: 'actions',
+      label: 'Actions',
+      render: (value, row) => (
+        <div className="flex gap-1">
+          <button className="text-[10px] px-2 py-1 rounded border border-green-700 hover:border-green-500 transition-colors">
+            Update
+          </button>
+          <button className="text-[10px] px-2 py-1 rounded border border-red-700 hover:border-red-500 transition-colors">
+            Delete
+          </button>
+        </div>
+      )
     }
   ];
 
@@ -39,25 +69,29 @@ const PaymentsPage = () => {
         title="Payments"
         subtitle="Billing history and outstanding balances"
         right={
-          <button className="text-[11px] px-3 py-1.5 rounded-full border border-neutral-700 hover:border-neutral-500 transition-colors">
-            Export
-          </button>
+          <div className="flex gap-2">
+            <button className="text-[11px] px-3 py-1.5 rounded-full border border-neutral-700 hover:border-neutral-500 transition-colors">
+              Update
+            </button>
+            <button className="text-[11px] px-3 py-1.5 rounded-full border border-red-700 hover:border-red-500 transition-colors">
+              Delete
+            </button>
+            <button
+              onClick={handleExport}
+              className="text-[11px] px-3 py-1.5 rounded-full border border-neutral-700 hover:border-neutral-500 transition-colors"
+            >
+              Export
+            </button>
+          </div>
         }
       />
 
-      <div className="flex gap-1 mb-3">
-        {statusFilters.map((status) => (
-          <button
-            key={status}
-            onClick={() => setStatusFilter(status)}
-            className={`px-2.5 py-1 rounded-full text-[10px] border transition-colors ${statusFilter === status
-              ? 'border-white text-white'
-              : 'border-neutral-800 text-neutral-400 hover:border-neutral-500 hover:text-neutral-100'
-              }`}
-          >
-            {status}
-          </button>
-        ))}
+      <div className="mb-3">
+        <SearchBar
+          value={query}
+          onChange={setQuery}
+          placeholder="Search by member or type"
+        />
       </div>
 
       <div className="flex-1 min-h-0 flex flex-col">

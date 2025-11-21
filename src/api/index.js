@@ -7,14 +7,24 @@ export const statsData = [
   { id: 4, label: "Active Classes", value: 14, delta: "+2", trend: "up" }
 ];
 
-export const members = Array.from({ length: 32 }).map((_, i) => ({
-  id: i + 1,
-  name: `Member ${i + 1}`,
-  email: `member${i + 1}@fitnessjym.com`,
-  plan: i % 3 === 0 ? "Premium" : i % 3 === 1 ? "Standard" : "Basic",
-  status: i % 5 === 0 ? "Inactive" : "Active",
-  joined: "2024-0" + ((i % 9) + 1) + "-12"
-}));
+export const members = Array.from({ length: 32 }).map((_, i) => {
+  const joinDate = new Date(2024, (i % 12), 1 + (i % 28));
+  const expirationDate = new Date(joinDate);
+  expirationDate.setMonth(expirationDate.getMonth() + 1); // Monthly membership
+  const isOverdue = expirationDate < new Date();
+
+  return {
+    member_id: i + 1,
+    full_name: `Member ${i + 1}`,
+    phone_number: `+254 7${String(10000000 + i).slice(-8)}`,
+    gender: i % 2 === 0 ? "male" : "female",
+    join_date: joinDate.toISOString().split('T')[0],
+    membership_type: i % 3 === 0 ? "Monthly" : i % 3 === 1 ? "Weekly" : "Daily",
+    status: isOverdue ? "Overdue" : (i % 5 === 0 ? "Inactive" : "Active"),
+    expiration_date: expirationDate.toISOString().split('T')[0],
+    profile_image: null // placeholder
+  };
+});
 
 export const trainers = Array.from({ length: 12 }).map((_, i) => ({
   id: i + 1,
@@ -25,11 +35,12 @@ export const trainers = Array.from({ length: 12 }).map((_, i) => ({
   schedule: i % 3 === 0 ? "Morning" : i % 3 === 1 ? "Evening" : "Full Day"
 }));
 
-export const payments = Array.from({ length: 24 }).map((_, i) => ({
-  id: i + 1,
-  member: `Member ${i + 1}`,
-  amount: "$" + (40 + (i % 6) * 5),
-  date: "2024-1" + (i % 2) + "-0" + ((i % 9) + 1),
-  method: i % 2 === 0 ? "Card" : "Cash",
-  status: i % 5 === 0 ? "Overdue" : i % 4 === 0 ? "Pending" : "Paid"
+export const payments = Array.from({ length: 48 }).map((_, i) => ({
+  payment_id: i + 1,
+  member_id: (i % 32) + 1, // Link to members
+  payment_date: new Date(2024, (i % 12), 1 + (i % 28)).toISOString().split('T')[0],
+  amount: 40 + (i % 6) * 5,
+  currency: i % 2 === 0 ? "USD" : "SLSH",
+  payment_type: i % 4 === 0 ? "Monthly fee" : i % 4 === 1 ? "Daily fee" : i % 4 === 2 ? "Registration" : "Weekly fee",
+  notes: i % 3 === 0 ? "First payment" : ""
 }));
