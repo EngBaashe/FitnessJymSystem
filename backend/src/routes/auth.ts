@@ -1,9 +1,11 @@
 import express from "express";
-import { login, register, logout, getProfile } from "../controllers/authController.js";
+import { login, register, logout, getProfile, updateProfile, changePassword } from "../controllers/authController.js";
 import verifyAdmin from "../middleware/verifyAdmin.js";
 const router = express.Router();
 router.post("/login", login);
 router.post("/register", register);
 router.post("/logout", logout);
 router.get("/profile", verifyAdmin, getProfile);
+router.put("/profile", verifyAdmin, updateProfile);
+router.put("/change-password", verifyAdmin, changePassword);
 export default router;

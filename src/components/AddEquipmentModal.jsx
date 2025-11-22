@@ -5,6 +5,7 @@ const AddEquipmentModal = ({ isOpen, onClose, onAdd }) => {
   const [formData, setFormData] = useState({
     name: '',
     zone: 'Cardio',
+    description: '',
     status: 'Available'
   });
 
@@ -21,6 +22,7 @@ const AddEquipmentModal = ({ isOpen, onClose, onAdd }) => {
     setFormData({
       name: '',
       zone: 'Cardio',
+      description: '',
       status: 'Available'
     });
   };
@@ -45,6 +47,20 @@ const AddEquipmentModal = ({ isOpen, onClose, onAdd }) => {
             required
             className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-black dark:text-white placeholder-gray-500 dark:placeholder-neutral-500 focus:border-gray-500 dark:focus:border-neutral-500 focus:outline-none"
             placeholder="Enter equipment name"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 dark:text-neutral-300 mb-1">
+            Description
+          </label>
+          <textarea
+            name="description"
+            value={formData.description}
+            onChange={handleChange}
+            rows="3"
+            className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-black dark:text-white placeholder-gray-500 dark:placeholder-neutral-500 focus:border-gray-500 dark:focus:border-neutral-500 focus:outline-none"
+            placeholder="Enter equipment description"
           />
         </div>
 

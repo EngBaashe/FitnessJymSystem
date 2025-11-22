@@ -1,6 +1,7 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { members as initialMembers } from '../../api';
+import { getMembers, createMember } from '../../api/memberApi.js';
+import { useAuth } from '../../context/AuthContext.jsx';
 import SearchBar from '../../components/SearchBar.jsx';
 import Table from '../../components/Table.jsx';
 import Pagination from '../../components/Pagination.jsx';
@@ -10,7 +11,10 @@ import AddMemberModal from '../../components/AddMemberModal.jsx';
 
 const MembersPage = () => {
   const navigate = useNavigate();
-  const [members, setMembers] = useState(initialMembers);
+  const { user } = useAuth();
+  const [members, setMembers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [query, setQuery] = useState('');
   const [planFilter, setPlanFilter] = useState('All');
   const [page, setPage] = useState(1);
@@ -18,12 +22,64 @@ const MembersPage = () => {
 
   const perPage = 8;
 
-  const handleAddMember = (newMember) => {
-    setMembers(prev => [...prev, newMember]);
+  useEffect(() => {
+    fetchMembers();
+  }, []);
+
+  const fetchMembers = async () => {
+    try {
+      setLoading(true);
+      const data = await getMembers();
+      // Transform data to match frontend format
+      const transformedData = data.map(member => ({
+        member_id: member.id,
+        full_name: member.fullName,
+        phone_number: member.phoneNumber,
+        gender: member.gender,
+        weight: member.weight,
+        branch: member.branch,
+        membership_type: member.membershipType,
+        join_date: member.joinDate.split('T')[0],
+        expiration_date: member.expirationDate.split('T')[0],
+        status: member.status,
+        created_at: member.createdAt,
+        created_by: member.createdBy,
+        profile_image: member.profileImage
+      }));
+      setMembers(transformedData);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleAddMember = async (newMember) => {
+    try {
+      // Transform frontend data to backend format
+      const memberData = {
+        fullName: newMember.full_name,
+        phoneNumber: newMember.phone_number,
+        gender: newMember.gender,
+        weight: newMember.weight,
+        branch: newMember.branch,
+        membershipType: newMember.membership_type,
+        joinDate: newMember.join_date,
+        expirationDate: newMember.expiration_date,
+        status: newMember.status,
+        createdBy: user?.fullName || 'Admin',
+        profileImage: newMember.profile_image
+      };
+      await createMember(memberData);
+      await fetchMembers(); // Refresh the list
+    } catch (err) {
+      console.error('Error adding member:', err);
+      // For now, just log the error. In a real app, show a toast or alert
+    }
   };
 
   const handleOpenProfile = (member) => {
-    navigate(`/members/${member.member_id}`);
+    navigate(`/members/${encodeURIComponent(member.full_name)}`);
   };
 
   const filtered = useMemo(() => {
@@ -35,12 +91,12 @@ const MembersPage = () => {
       const matchesType = planFilter === 'All' || member.membership_type === planFilter;
       return matchesQuery && matchesType;
     });
-  }, [query, planFilter]);
+  }, [members, query, planFilter]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
   const pageItems = filtered.slice((page - 1) * perPage, page * perPage);
 
-  const planFilters = ['All', 'Monthly', 'Weekly', 'Daily'];
+  const planFilters = ['All', 'Monthly', 'Daily'];
 
   const columns = [
     {

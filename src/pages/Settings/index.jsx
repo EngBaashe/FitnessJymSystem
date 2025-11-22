@@ -1,19 +1,34 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import SectionHeader from '../../components/SectionHeader.jsx';
 import { useUI } from '../../context/UIContext.jsx';
+import { useAuth } from '../../context/AuthContext.jsx';
+import { getProfile, updateProfile, changePassword } from '../../api/Authapi.jsx';
 
 const SettingsPage = () => {
-  const { theme, toggleTheme } = useUI();
-  const [profileData, setProfileData] = useState({
-    name: 'Alex Carter',
-    email: 'admin@fitnessjym.com'
-  });
-  const [passwordData, setPasswordData] = useState({
-    currentPassword: '',
-    newPassword: '',
-    confirmPassword: ''
-  });
-  const [showPasswordFields, setShowPasswordFields] = useState(false);
+   const { theme, toggleTheme } = useUI();
+   const { token, user, updateUser } = useAuth();
+   const [profileData, setProfileData] = useState({
+     name: '',
+     email: ''
+   });
+   const [passwordData, setPasswordData] = useState({
+     currentPassword: '',
+     newPassword: '',
+     confirmPassword: ''
+   });
+   const [showPasswordFields, setShowPasswordFields] = useState(false);
+   const [loading, setLoading] = useState(false);
+   const [error, setError] = useState('');
+   const [success, setSuccess] = useState('');
+
+   useEffect(() => {
+     if (user) {
+       setProfileData({
+         name: user.fullName || '',
+         email: user.email || ''
+       });
+     }
+   }, [user]);
 
   const handleProfileChange = (e) => {
     const { name, value } = e.target;
@@ -25,28 +40,88 @@ const SettingsPage = () => {
     setPasswordData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleSaveProfile = () => {
-    // Here you would typically save to backend
-    alert('Profile updated successfully!');
+  const handleSaveProfile = async () => {
+    if (!token) return;
+
+    setLoading(true);
+    setError('');
+    setSuccess('');
+
+    try {
+      const response = await updateProfile(token, {
+        fullName: profileData.name,
+        email: profileData.email
+      });
+
+      // Update the auth context
+      updateUser(response.user);
+      setSuccess('Profile updated successfully!');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleChangePassword = () => {
+  const handleChangePassword = async () => {
+    if (!token) return;
+
+    setError('');
+    setSuccess('');
+
+    // Client-side validation
+    if (!passwordData.currentPassword) {
+      setError('Current password is required');
+      return;
+    }
+    if (!passwordData.newPassword) {
+      setError('New password is required');
+      return;
+    }
+    if (passwordData.newPassword.length < 8) {
+      setError('New password must be at least 8 characters long');
+      return;
+    }
     if (passwordData.newPassword !== passwordData.confirmPassword) {
-      alert('New passwords do not match!');
+      setError('New passwords do not match');
       return;
     }
-    if (passwordData.newPassword.length < 6) {
-      alert('Password must be at least 6 characters long!');
+    if (passwordData.currentPassword === passwordData.newPassword) {
+      setError('New password must be different from current password');
       return;
     }
-    // Here you would typically save to backend
-    alert('Password changed successfully!');
-    setPasswordData({
-      currentPassword: '',
-      newPassword: '',
-      confirmPassword: ''
-    });
-    setShowPasswordFields(false);
+
+    // Check for password strength
+    const hasUpperCase = /[A-Z]/.test(passwordData.newPassword);
+    const hasLowerCase = /[a-z]/.test(passwordData.newPassword);
+    const hasNumbers = /\d/.test(passwordData.newPassword);
+    const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(passwordData.newPassword);
+
+    if (!hasUpperCase || !hasLowerCase || !hasNumbers || !hasSpecialChar) {
+      setError('Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character');
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      await changePassword(token, {
+        currentPassword: passwordData.currentPassword,
+        newPassword: passwordData.newPassword
+      });
+
+      setSuccess('Password changed successfully!');
+      setPasswordData({
+        currentPassword: '',
+        newPassword: '',
+        confirmPassword: ''
+      });
+      setShowPasswordFields(false);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -76,6 +151,16 @@ const SettingsPage = () => {
           <div className="text-sm font-medium text-gray-900 dark:text-neutral-100 mb-2">
             Profile
           </div>
+          {error && (
+            <div className="mb-3 p-3 bg-red-100 dark:bg-red-900/20 border border-red-300 dark:border-red-700 rounded-lg text-red-700 dark:text-red-300 text-sm">
+              {error}
+            </div>
+          )}
+          {success && (
+            <div className="mb-3 p-3 bg-green-100 dark:bg-green-900/20 border border-green-300 dark:border-green-700 rounded-lg text-green-700 dark:text-green-300 text-sm">
+              {success}
+            </div>
+          )}
           <div className="grid gap-3 text-sm">
             <div className="flex flex-col gap-1">
               <label className="text-gray-600 dark:text-neutral-500">Name</label>
@@ -147,9 +232,20 @@ const SettingsPage = () => {
                   </div>
                   <button
                     onClick={handleChangePassword}
-                    className="px-4 py-2 rounded-lg bg-green-600 text-white text-sm hover:bg-green-500 transition-colors"
+                    disabled={loading}
+                    className="px-4 py-2 rounded-lg bg-green-600 hover:bg-green-500 disabled:bg-green-400 text-white text-sm transition-colors disabled:cursor-not-allowed flex items-center gap-2"
                   >
-                    Update Password
+                    {loading ? (
+                      <>
+                        <svg className="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
+                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        Updating...
+                      </>
+                    ) : (
+                      'Update Password'
+                    )}
                   </button>
                 </div>
               )}
@@ -157,9 +253,20 @@ const SettingsPage = () => {
 
             <button
               onClick={handleSaveProfile}
-              className="mt-2 px-4 py-2 rounded-lg bg-green-600 hover:bg-green-700 text-white text-sm font-medium transition-colors shadow-sm"
+              disabled={loading}
+              className="mt-2 px-4 py-2 rounded-lg bg-green-600 hover:bg-green-700 disabled:bg-green-400 text-white text-sm font-medium transition-colors shadow-sm disabled:cursor-not-allowed flex items-center gap-2"
             >
-              Save Profile Changes
+              {loading ? (
+                <>
+                  <svg className="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  Saving...
+                </>
+              ) : (
+                'Save Profile Changes'
+              )}
             </button>
           </div>
         </div>

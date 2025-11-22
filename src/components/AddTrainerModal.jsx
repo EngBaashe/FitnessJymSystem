@@ -68,7 +68,7 @@ const AddTrainerModal = ({ isOpen, onClose, onAdd }) => {
               onChange={handleChange}
               required
               className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-black dark:text-white placeholder-gray-500 dark:placeholder-neutral-500 focus:border-gray-500 dark:focus:border-neutral-500 focus:outline-none"
-              placeholder="+254 XXX XXX XXX"
+              placeholder="+252 xx xxxxxxx"
             />
           </div>
         </div>
@@ -113,16 +113,15 @@ const AddTrainerModal = ({ isOpen, onClose, onAdd }) => {
             <label className="block text-sm font-medium text-gray-700 dark:text-neutral-300 mb-1">
               Specialty *
             </label>
-            <select
+            <input
+              type="text"
               name="specialty"
               value={formData.specialty}
               onChange={handleChange}
               required
-              className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-black dark:text-white focus:border-gray-500 dark:focus:border-neutral-500 focus:outline-none"
-            >
-              <option value="Strength">Strength</option>
-              <option value="Cardio">Cardio</option>
-            </select>
+              className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-black dark:text-white placeholder-gray-500 dark:placeholder-neutral-500 focus:border-gray-500 dark:focus:border-neutral-500 focus:outline-none"
+              placeholder="Enter specialty"
+            />
           </div>
 
           <div>

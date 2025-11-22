@@ -1,12 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { members as initialMembers } from '../../api';
+import { getMembers, updateMember, deleteMember } from '../../api/memberApi.js';
 import SectionHeader from '../../components/SectionHeader.jsx';
+import ConfirmModal from '../../components/ConfirmModal.jsx';
 
 const MemberProfilePage = () => {
-  const { memberId } = useParams();
+  const { memberName } = useParams();
   const navigate = useNavigate();
-  const [members, setMembers] = useState(initialMembers);
+  const [member, setMember] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [formData, setFormData] = useState({
     full_name: '',
     phone_number: '',
@@ -24,33 +27,51 @@ const MemberProfilePage = () => {
 
   const [originalData, setOriginalData] = useState({});
   const [imagePreview, setImagePreview] = useState(null);
-
-  const member = members.find(m => m.member_id === parseInt(memberId));
+  const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
-    if (member) {
-      const data = {
-        full_name: member.full_name || '',
-        phone_number: member.phone_number || '',
-        gender: member.gender || 'male',
-        weight: member.weight || '',
-        branch: member.branch || '',
-        membership_type: member.membership_type || 'Monthly',
-        join_date: member.join_date || '',
-        expiration_date: member.expiration_date || '',
-        status: member.status || 'Active',
-        created_at: member.created_at || '',
-        created_by: member.created_by || '',
-        profile_image: member.profile_image || null
-      };
-      setFormData(data);
-      setOriginalData(data);
-      setImagePreview(member.profile_image || null);
-    } else {
-      // Member not found, redirect to members page
-      navigate('/members');
+    const fetchMember = async () => {
+      try {
+        setLoading(true);
+        const decodedName = decodeURIComponent(memberName);
+        // Since names may not be unique, get all members and find by name
+        const allMembers = await getMembers();
+        const memberData = allMembers.find(m => m.fullName.trim().toLowerCase() === decodedName.trim().toLowerCase());
+        if (!memberData) {
+          throw new Error('Member not found');
+        }
+        // Transform backend data to frontend format
+        const transformedData = {
+          full_name: memberData.fullName || '',
+          phone_number: memberData.phoneNumber || '',
+          gender: memberData.gender || 'male',
+          weight: memberData.weight || '',
+          branch: memberData.branch || '',
+          membership_type: memberData.membershipType || 'Monthly',
+          join_date: memberData.joinDate.split('T')[0] || '',
+          expiration_date: memberData.expirationDate.split('T')[0] || '',
+          status: memberData.status || 'Active',
+          created_at: memberData.createdAt || '',
+          created_by: memberData.createdBy || '',
+          profile_image: memberData.profileImage || null
+        };
+        setFormData(transformedData);
+        setOriginalData(transformedData);
+        setImagePreview(memberData.profileImage || null);
+        setMember(memberData);
+      } catch (err) {
+        setError(err.message);
+        navigate('/members');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (memberName) {
+      fetchMember();
     }
-  }, [member, navigate]);
+  }, [memberName, navigate]);
 
   // Cleanup object URLs to prevent memory leaks
   useEffect(() => {
@@ -61,18 +82,44 @@ const MemberProfilePage = () => {
     };
   }, [imagePreview]);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setMembers(prev => prev.map(m =>
-      m.member_id === parseInt(memberId) ? { ...m, ...formData } : m
-    ));
-    navigate('/members');
+    try {
+      // Transform frontend data to backend format
+      const memberData = {
+        fullName: formData.full_name,
+        phoneNumber: formData.phone_number,
+        gender: formData.gender,
+        weight: formData.weight ? parseFloat(formData.weight) : null,
+        branch: formData.branch,
+        membershipType: formData.membership_type,
+        joinDate: formData.join_date,
+        expirationDate: formData.expiration_date,
+        status: formData.status,
+        profileImage: formData.profile_image
+      };
+      await updateMember(member.id, memberData);
+      navigate('/members');
+    } catch (err) {
+      console.error('Error updating member:', err);
+      // In a real app, show error message
+    }
   };
 
   const handleDelete = () => {
-    if (window.confirm('Are you sure you want to delete this member?')) {
-      setMembers(prev => prev.filter(m => m.member_id !== parseInt(memberId)));
+    setIsConfirmModalOpen(true);
+  };
+
+  const confirmDelete = async () => {
+    setDeleting(true);
+    try {
+      await deleteMember(member.id);
       navigate('/members');
+    } catch (err) {
+      console.error('Error deleting member:', err);
+      // In a real app, show error message
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -101,14 +148,22 @@ const MemberProfilePage = () => {
     }
   };
 
-  if (!member) {
+  if (loading) {
     return <div>Loading...</div>;
+  }
+
+  if (error) {
+    return <div>Error: {error}</div>;
+  }
+
+  if (!member) {
+    return <div>Member not found</div>;
   }
 
   return (
     <div className="h-full flex flex-col">
       <SectionHeader
-        title={`Member Profile - ${member.full_name}`}
+        title={`Member Profile - ${formData.full_name}`}
         subtitle="View and edit member information"
         right={
           <button
@@ -150,7 +205,7 @@ const MemberProfilePage = () => {
                   onChange={handleChange}
                   required
                   className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-black dark:text-white placeholder-gray-500 dark:placeholder-neutral-500 focus:border-gray-500 dark:focus:border-neutral-500 focus:outline-none"
-                  placeholder="+254 XXX XXX XXX"
+                  placeholder="+252 xx xxxxxxx"
                 />
               </div>
             </div>
@@ -214,7 +269,6 @@ const MemberProfilePage = () => {
                   className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-black dark:text-white focus:border-gray-500 dark:focus:border-neutral-500 focus:outline-none"
                 >
                   <option value="Monthly">Monthly</option>
-                  <option value="Weekly">Weekly</option>
                   <option value="Daily">Daily</option>
                 </select>
               </div>
@@ -358,6 +412,18 @@ const MemberProfilePage = () => {
           </form>
         </div>
       </div>
+
+      <ConfirmModal
+        isOpen={isConfirmModalOpen}
+        onClose={() => setIsConfirmModalOpen(false)}
+        onConfirm={confirmDelete}
+        title="Delete Member"
+        message={`Are you sure you want to delete ${formData.full_name}? This action cannot be undone.`}
+        confirmText="Delete Member"
+        cancelText="Cancel"
+        confirmButtonClass="bg-red-600 hover:bg-red-700 text-white"
+        loading={deleting}
+      />
     </div>
   );
 };

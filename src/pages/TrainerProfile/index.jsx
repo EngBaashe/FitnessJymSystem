@@ -1,59 +1,104 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { trainers as initialTrainers } from '../../api';
+import { getTrainers, updateTrainer, deleteTrainer } from '../../api/trainerApi.js';
 import SectionHeader from '../../components/SectionHeader.jsx';
+import ConfirmModal from '../../components/ConfirmModal.jsx';
 
 const TrainerProfilePage = () => {
-  const { trainerId } = useParams();
+  const { trainerName } = useParams();
   const navigate = useNavigate();
-  const [trainers, setTrainers] = useState(initialTrainers);
+  const [trainer, setTrainer] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [formData, setFormData] = useState({
     name: '',
     contact: '',
     branch: '',
     gender: 'male',
-    specialty: 'Strength',
+    specialty: '',
     schedule: 'Morning',
     status: 'Active',
     profile_image: null
   });
 
   const [originalData, setOriginalData] = useState({});
-
-  const trainer = trainers.find(t => t.id === parseInt(trainerId));
+  const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
-    if (trainer) {
-      const data = {
-        name: trainer.name || '',
-        contact: trainer.contact || '',
-        branch: trainer.branch || '',
-        gender: trainer.gender || 'male',
-        specialty: trainer.specialty || 'Strength',
-        schedule: trainer.schedule || 'Morning',
-        status: trainer.status || 'Active',
-        profile_image: trainer.profile_image || null
-      };
-      setFormData(data);
-      setOriginalData(data);
-    } else {
-      // Trainer not found, redirect to trainers page
-      navigate('/trainers');
-    }
-  }, [trainer, navigate]);
+    const fetchTrainer = async () => {
+      try {
+        setLoading(true);
+        const decodedName = decodeURIComponent(trainerName);
+        // Since names may not be unique, get all trainers and find by name
+        const allTrainers = await getTrainers();
+        const trainerData = allTrainers.find(t => t.fullName.trim().toLowerCase() === decodedName.trim().toLowerCase());
+        if (!trainerData) {
+          throw new Error('Trainer not found');
+        }
+        // Transform backend data to frontend format
+        const transformedData = {
+          name: trainerData.fullName || '',
+          contact: trainerData.phoneNumber || '',
+          branch: trainerData.branch || '',
+          gender: trainerData.gender || 'male',
+          specialty: trainerData.specialty || '',
+          schedule: trainerData.schedule || 'Morning',
+          status: trainerData.status || 'Active',
+          profile_image: trainerData.profileImage || null
+        };
+        setFormData(transformedData);
+        setOriginalData(transformedData);
+        setTrainer(trainerData);
+      } catch (err) {
+        setError(err.message);
+        navigate('/trainers');
+      } finally {
+        setLoading(false);
+      }
+    };
 
-  const handleSubmit = (e) => {
+    if (trainerName) {
+      fetchTrainer();
+    }
+  }, [trainerName, navigate]);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setTrainers(prev => prev.map(t =>
-      t.id === parseInt(trainerId) ? { ...t, ...formData } : t
-    ));
-    navigate('/trainers');
+    try {
+      // Transform frontend data to backend format
+      const trainerData = {
+        fullName: formData.name,
+        phoneNumber: formData.contact,
+        gender: formData.gender,
+        branch: formData.branch,
+        specialty: formData.specialty,
+        schedule: formData.schedule,
+        status: formData.status,
+        profileImage: formData.profile_image
+      };
+      await updateTrainer(trainer.id, trainerData);
+      navigate('/trainers');
+    } catch (err) {
+      console.error('Error updating trainer:', err);
+      // In a real app, show error message
+    }
   };
 
   const handleDelete = () => {
-    if (window.confirm('Are you sure you want to delete this trainer?')) {
-      setTrainers(prev => prev.filter(t => t.id !== parseInt(trainerId)));
+    setIsConfirmModalOpen(true);
+  };
+
+  const confirmDelete = async () => {
+    setDeleting(true);
+    try {
+      await deleteTrainer(trainer.id);
       navigate('/trainers');
+    } catch (err) {
+      console.error('Error deleting trainer:', err);
+      // In a real app, show error message
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -70,14 +115,22 @@ const TrainerProfilePage = () => {
     }
   };
 
-  if (!trainer) {
+  if (loading) {
     return <div>Loading...</div>;
+  }
+
+  if (error) {
+    return <div>Error: {error}</div>;
+  }
+
+  if (!trainer) {
+    return <div>Trainer not found</div>;
   }
 
   return (
     <div className="h-full flex flex-col">
       <SectionHeader
-        title={`Trainer Profile - ${trainer.name}`}
+        title={`Trainer Profile - ${formData.name}`}
         subtitle="View and edit trainer information"
         right={
           <button
@@ -119,7 +172,7 @@ const TrainerProfilePage = () => {
                   onChange={handleChange}
                   required
                   className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-black dark:text-white placeholder-gray-500 dark:placeholder-neutral-500 focus:border-gray-500 dark:focus:border-neutral-500 focus:outline-none"
-                  placeholder="+254 XXX XXX XXX"
+                  placeholder="+252 xx xxxxxxx"
                 />
               </div>
             </div>
@@ -161,16 +214,15 @@ const TrainerProfilePage = () => {
                 <label className="block text-sm font-medium text-gray-700 dark:text-neutral-300 mb-1">
                   Specialty *
                 </label>
-                <select
+                <input
+                  type="text"
                   name="specialty"
                   value={formData.specialty}
                   onChange={handleChange}
                   required
-                  className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-black dark:text-white focus:border-gray-500 dark:focus:border-neutral-500 focus:outline-none"
-                >
-                  <option value="Strength">Strength</option>
-                  <option value="Cardio">Cardio</option>
-                </select>
+                  className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-black dark:text-white placeholder-gray-500 dark:placeholder-neutral-500 focus:border-gray-500 dark:focus:border-neutral-500 focus:outline-none"
+                  placeholder="Enter specialty"
+                />
               </div>
 
               <div>
@@ -273,6 +325,18 @@ const TrainerProfilePage = () => {
           </form>
         </div>
       </div>
+
+      <ConfirmModal
+        isOpen={isConfirmModalOpen}
+        onClose={() => setIsConfirmModalOpen(false)}
+        onConfirm={confirmDelete}
+        title="Delete Trainer"
+        message={`Are you sure you want to delete ${formData.name}? This action cannot be undone.`}
+        confirmText="Delete Trainer"
+        cancelText="Cancel"
+        confirmButtonClass="bg-red-600 hover:bg-red-700 text-white"
+        loading={deleting}
+      />
     </div>
   );
 };

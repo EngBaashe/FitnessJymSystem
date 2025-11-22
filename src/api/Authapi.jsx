@@ -57,6 +57,51 @@ export const logoutUser = async (token) => {
   }
 };
 
+// Get user profile
+export const getProfile = async (token) => {
+  try {
+    const response = await api.get('/auth/profile', {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+      },
+    });
+    return response.data;
+  } catch (error) {
+    const message = error.response?.data?.message || 'Profile fetch failed';
+    throw new Error(message);
+  }
+};
+
+// Update user profile
+export const updateProfile = async (token, profileData) => {
+  try {
+    const response = await api.put('/auth/profile', profileData, {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+      },
+    });
+    return response.data;
+  } catch (error) {
+    const message = error.response?.data?.message || 'Profile update failed';
+    throw new Error(message);
+  }
+};
+
+// Change password
+export const changePassword = async (token, passwordData) => {
+  try {
+    const response = await api.put('/auth/change-password', passwordData, {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+      },
+    });
+    return response.data;
+  } catch (error) {
+    const message = error.response?.data?.message || 'Password change failed';
+    throw new Error(message);
+  }
+};
+
 // Utility function to check if token is expired
 export const isTokenExpired = (token) => {
   if (!token) return true;

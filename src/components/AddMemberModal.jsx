@@ -91,7 +91,7 @@ const AddMemberModal = ({ isOpen, onClose, onAdd }) => {
               onChange={handleChange}
               required
               className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-black dark:text-white placeholder-gray-500 dark:placeholder-neutral-500 focus:border-gray-500 dark:focus:border-neutral-500 focus:outline-none"
-              placeholder="+254 XXX XXX XXX"
+              placeholder="+252 xx xxxxxxx"
             />
           </div>
         </div>
@@ -158,7 +158,6 @@ const AddMemberModal = ({ isOpen, onClose, onAdd }) => {
               className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-black dark:text-white focus:border-gray-500 dark:focus:border-neutral-500 focus:outline-none"
             >
               <option value="Monthly">Monthly</option>
-              <option value="Weekly">Weekly</option>
               <option value="Daily">Daily</option>
             </select>
           </div>

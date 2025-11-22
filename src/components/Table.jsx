@@ -38,7 +38,7 @@ const Table = ({ columns, data, page = 1, perPage = 10 }) => {
           <tbody className="divide-y divide-gray-200 dark:divide-neutral-900">
             {data.map((row, rowIndex) => (
               <tr
-                key={row.id}
+                key={row.member_id || row.id || rowIndex}
                 className="hover:bg-gray-100/40 dark:hover:bg-neutral-900/40 transition-colors"
               >
                 {tableColumns.map((column) => (
@@ -62,7 +62,7 @@ const Table = ({ columns, data, page = 1, perPage = 10 }) => {
       <div className="md:hidden space-y-3 p-2 max-h-96 overflow-y-auto">
         {data.map((row, rowIndex) => (
           <div
-            key={row.id}
+            key={row.member_id || row.id || rowIndex}
             className="rounded-xl border border-gray-200 dark:border-neutral-800 bg-gray-50/50 dark:bg-neutral-950/50 p-4 hover:bg-gray-100/50 dark:hover:bg-neutral-900/50 transition-colors"
           >
             <div className="flex justify-between items-center py-2 mb-2 border-b border-gray-200 dark:border-neutral-700">

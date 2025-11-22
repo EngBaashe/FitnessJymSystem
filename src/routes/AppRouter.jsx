@@ -47,9 +47,9 @@ const AppRouter = () => {
         <Route index element={<Navigate to="/dashboard" replace />} />
         <Route path="dashboard" element={<DashboardPage />} />
         <Route path="members" element={<MembersPage />} />
-        <Route path="members/:memberId" element={<MemberProfilePage />} />
+        <Route path="members/:memberName" element={<MemberProfilePage />} />
         <Route path="trainers" element={<TrainersPage />} />
-        <Route path="trainers/:trainerId" element={<TrainerProfilePage />} />
+        <Route path="trainers/:trainerName" element={<TrainerProfilePage />} />
         <Route path="payments" element={<PaymentsPage />} />
 
         <Route path="reports/attendance" element={<AttendanceReport />} />

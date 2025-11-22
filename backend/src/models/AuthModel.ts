@@ -12,9 +12,32 @@ export const findUserByEmail = async (email: string) => {
   return await prisma.user.findUnique({ where: { email } });
 };
 
-export const findUserById = async (id: number) => {
+export const findUserById = async (id: number, includePassword: boolean = false) => {
   return await prisma.user.findUnique({
     where: { id },
-    select: { id: true, email: true, fullName: true, role: true, createdAt: true },
+    select: {
+      id: true,
+      email: true,
+      fullName: true,
+      role: true,
+      createdAt: true,
+      ...(includePassword && { passwordHash: true })
+    },
+  });
+};
+
+export const updateUser = async (id: number, data: { fullName?: string; email?: string }) => {
+  return await prisma.user.update({
+    where: { id },
+    data,
+    select: { id: true, email: true, fullName: true, role: true },
+  });
+};
+
+export const updatePassword = async (id: number, newPasswordHash: string) => {
+  return await prisma.user.update({
+    where: { id },
+    data: { passwordHash: newPasswordHash },
+    select: { id: true, email: true, fullName: true, role: true },
   });
 };

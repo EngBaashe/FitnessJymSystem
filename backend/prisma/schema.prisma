@@ -8,12 +8,63 @@ datasource db {
 }
 
 model User {
-   id           Int      @id @default(autoincrement())
-   email        String   @unique
-   passwordHash String
-   role         Role     @default(ADMIN)
-   fullName     String
-   createdAt    DateTime @default(now())
+    id              Int      @id @default(autoincrement())
+    email           String   @unique
+    passwordHash    String?
+    role            Role     @default(ADMIN)
+    fullName        String
+    phoneNumber     String?
+    gender          String?
+    weight          Float?
+    branch          String?
+    membershipType  String?
+    joinDate        DateTime?
+    expirationDate  DateTime?
+    status          String   @default("Active")
+    profileImage    String?
+    specialty       String?
+    schedule        String?
+    createdBy       String?
+    createdAt       DateTime @default(now())
+    classes         ClassSchedule[]
+}
+
+model Equipment {
+    id          Int      @id @default(autoincrement())
+    name        String
+    zone        String
+    description String?
+    quantity    Int      @default(1)
+    status      String   @default("Available")
+    createdAt   DateTime @default(now())
+}
+
+model WorkoutProgram {
+    id          Int      @id @default(autoincrement())
+    name        String
+    description String?
+    level       String   // Beginner, Intermediate, Advanced
+    duration    String   // e.g., "8 weeks", "12 weeks"
+    category    String   // e.g., "Strength", "Cardio", "Hypertrophy"
+    exercises   Json?    // Array of exercise objects
+    createdAt   DateTime @default(now())
+    updatedAt   DateTime @updatedAt
+}
+
+model ClassSchedule {
+    id          Int      @id @default(autoincrement())
+    name        String
+    description String?
+    trainerId   Int
+    trainer     User     @relation(fields: [trainerId], references: [id])
+    dayOfWeek   Int      // 0-6 (Sunday-Saturday)
+    startTime   String   // HH:MM format
+    endTime     String   // HH:MM format
+    room        String
+    capacity    Int      @default(20)
+    status      String   @default("Active") // Active, Cancelled, Completed
+    createdAt   DateTime @default(now())
+    updatedAt   DateTime @updatedAt
 }
 
 enum Role {

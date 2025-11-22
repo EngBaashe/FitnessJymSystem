@@ -110,6 +110,12 @@ const AuthProvider = ({ children }) => {
     return !!token && !!user && !isTokenExpired(token);
   };
 
+  const updateUser = (updatedUserData) => {
+    const newUser = { ...user, ...updatedUserData };
+    setUser(newUser);
+    localStorage.setItem('authUser', JSON.stringify(newUser));
+  };
+
   const getAuthHeaders = () => {
     return token ? { Authorization: `Bearer ${token}` } : {};
   };
@@ -121,6 +127,7 @@ const AuthProvider = ({ children }) => {
     login,
     register,
     logout,
+    updateUser,
     isAuthenticated,
     getAuthHeaders,
   };

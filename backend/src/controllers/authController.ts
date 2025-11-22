@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
-import { createUser, findUserByEmail, findUserById } from "../models/AuthModel.js";
+import { createUser, findUserByEmail, findUserById, updateUser, updatePassword } from "../models/AuthModel.js";
 
 export const login = async (req: Request, res: Response) => {
   try {
@@ -60,5 +60,59 @@ export const getProfile = async (req: Request, res: Response) => {
     res.json({ user });
   } catch (err) {
     res.status(500).json({ message: "Profile retrieval error", error: err });
+  }
+};
+
+export const updateProfile = async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user.id;
+    const { fullName, email } = req.body;
+
+    if (!fullName || !email) {
+      return res.status(400).json({ message: "Full name and email are required" });
+    }
+
+    // Check if email is already taken by another user
+    const existingUser = await findUserByEmail(email);
+    if (existingUser && existingUser.id !== userId) {
+      return res.status(400).json({ message: "Email already in use" });
+    }
+
+    const updatedUser = await updateUser(userId, { fullName, email });
+    res.json({ message: "Profile updated successfully", user: updatedUser });
+  } catch (err) {
+    res.status(500).json({ message: "Profile update error", error: err });
+  }
+};
+
+export const changePassword = async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user.id;
+    const { currentPassword, newPassword } = req.body;
+
+    if (!currentPassword || !newPassword) {
+      return res.status(400).json({ message: "Current password and new password are required" });
+    }
+
+    if (newPassword.length < 8) {
+      return res.status(400).json({ message: "New password must be at least 8 characters long" });
+    }
+
+    const user = await findUserById(userId, true);
+    if (!user) return res.status(404).json({ message: "User not found" });
+
+    // Verify current password
+    const match = await bcrypt.compare(currentPassword, (user as any).passwordHash);
+    if (!match) {
+      return res.status(400).json({ message: "Current password is incorrect" });
+    }
+
+    // Hash new password
+    const newPasswordHash = await bcrypt.hash(newPassword, 10);
+    await updatePassword(userId, newPasswordHash);
+
+    res.json({ message: "Password changed successfully" });
+  } catch (err) {
+    res.status(500).json({ message: "Password change error", error: err });
   }
 };

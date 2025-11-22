@@ -1,8 +1,10 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { statsData, members, trainers, payments } from '../../api';
+import { statsData as staticStatsData, trainers, payments } from '../../api';
 import { getWeeklyMemberGrowth, getMonthlyRevenue, formatChartData } from '../../utils/chartUtils';
 import { exportToCSV } from '../../utils/exportUtils';
+import { getMembers } from '../../api/memberApi';
+import { getEquipment } from '../../api/equipmentApi';
 import StatCard from '../../components/StatCard.jsx';
 import MiniChart from '../../components/MiniChart.jsx';
 import Table from '../../components/Table.jsx';
@@ -10,11 +12,42 @@ import Badge from '../../components/Badge.jsx';
 import SectionHeader from '../../components/SectionHeader.jsx';
 
 const DashboardPage = () => {
-  const navigate = useNavigate();
-  const dashboardRef = useRef(null);
-  const [isExporting, setIsExporting] = React.useState(false);
-  const latestMembers = members.slice(0, 5);
-  const latestPayments = payments.slice(0, 5);
+   const navigate = useNavigate();
+   const dashboardRef = useRef(null);
+   const [isExporting, setIsExporting] = React.useState(false);
+   const [members, setMembers] = useState([]);
+   const [equipment, setEquipment] = useState([]);
+   const [loading, setLoading] = useState(true);
+   const [error, setError] = useState(null);
+
+   useEffect(() => {
+     const fetchData = async () => {
+       try {
+         setLoading(true);
+         const [membersData, equipmentData] = await Promise.all([
+           getMembers(),
+           getEquipment()
+         ]);
+         setMembers(membersData);
+         setEquipment(equipmentData);
+       } catch (err) {
+         setError(err.message);
+       } finally {
+         setLoading(false);
+       }
+     };
+     fetchData();
+   }, []);
+
+   const activeMembersCount = members.filter(member => member.status === 'Active').length;
+   const latestMembers = members.slice(0, 5);
+   const latestPayments = payments.slice(0, 5);
+
+   const statsData = [
+     { id: 1, label: "Active Members", value: activeMembersCount, delta: "+12", trend: "up", color: "blue" },
+     ...staticStatsData.slice(1, 3),
+     { id: 4, label: "Total Equipment", value: equipment.length, delta: "+2", trend: "up", color: "purple" }
+   ];
 
   // Calculate chart data
   const memberGrowthData = getWeeklyMemberGrowth(members);
@@ -31,18 +64,18 @@ const DashboardPage = () => {
       // Prepare dashboard data for export
       const dashboardData = [
         // Stats data
-        { section: 'Statistics', metric: 'Total Members', value: statsData[0]?.value || 0 },
-        { section: 'Statistics', metric: 'Active Members', value: statsData[1]?.value || 0 },
-        { section: 'Statistics', metric: 'Total Revenue', value: statsData[2]?.value || 0 },
-        { section: 'Statistics', metric: 'Monthly Growth', value: statsData[3]?.value || 0 },
+        { section: 'Statistics', metric: 'Total Members', value: members.length },
+        { section: 'Statistics', metric: 'Active Members', value: statsData[0]?.value || 0 },
+        { section: 'Statistics', metric: 'Total Revenue', value: statsData[1]?.value || 0 },
+        { section: 'Statistics', metric: 'Total Equipment', value: statsData[3]?.value || 0 },
         // Recent members
         ...latestMembers.map(member => ({
           section: 'Recent Members',
           metric: 'Name',
-          value: member.full_name,
-          type: member.membership_type,
+          value: member.fullName,
+          type: member.membershipType,
           status: member.status,
-          joined: member.join_date
+          joined: member.joinDate ? new Date(member.joinDate).toISOString().split('T')[0] : ''
         })),
         // Recent payments
         ...latestPayments.map(payment => {
@@ -76,8 +109,8 @@ const DashboardPage = () => {
   };
 
   const memberColumns = [
-    { key: 'full_name', label: 'Member' },
-    { key: 'membership_type', label: 'Type' },
+    { key: 'fullName', label: 'Member' },
+    { key: 'membershipType', label: 'Type' },
     {
       key: 'status',
       label: 'Status',
@@ -192,7 +225,17 @@ const DashboardPage = () => {
             </button>
           </div>
           <div className="flex-1 min-h-0">
-            <Table columns={memberColumns} data={latestMembers} />
+            {loading ? (
+              <div className="flex items-center justify-center h-full">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+              </div>
+            ) : error ? (
+              <div className="flex items-center justify-center h-full text-red-500">
+                Error loading members
+              </div>
+            ) : (
+              <Table columns={memberColumns} data={latestMembers} />
+            )}
           </div>
         </div>
 

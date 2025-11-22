@@ -1,6 +1,7 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { trainers as initialTrainers } from '../../api';
+import { getTrainers, createTrainer } from '../../api/trainerApi.js';
+import { useAuth } from '../../context/AuthContext.jsx';
 import SectionHeader from '../../components/SectionHeader.jsx';
 import Table from '../../components/Table.jsx';
 import Badge from '../../components/Badge.jsx';
@@ -10,7 +11,10 @@ import AddTrainerModal from '../../components/AddTrainerModal.jsx';
 
 const TrainersPage = () => {
   const navigate = useNavigate();
-  const [trainers, setTrainers] = useState(initialTrainers);
+  const { user } = useAuth();
+  const [trainers, setTrainers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [page, setPage] = useState(1);
@@ -18,8 +22,56 @@ const TrainersPage = () => {
 
   const perPage = 8;
 
-  const handleAddTrainer = (newTrainer) => {
-    setTrainers(prev => [...prev, newTrainer]);
+  useEffect(() => {
+    fetchTrainers();
+  }, []);
+
+  const fetchTrainers = async () => {
+    try {
+      setLoading(true);
+      const data = await getTrainers();
+      // Transform data to match frontend format
+      const transformedData = data.map(trainer => ({
+        id: trainer.id,
+        name: trainer.fullName,
+        contact: trainer.phoneNumber,
+        branch: trainer.branch,
+        gender: trainer.gender,
+        specialty: trainer.specialty,
+        schedule: trainer.schedule,
+        status: trainer.status,
+        created_at: trainer.createdAt,
+        created_by: trainer.createdBy,
+        profile_image: trainer.profileImage
+      }));
+      setTrainers(transformedData);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleAddTrainer = async (newTrainer) => {
+    try {
+      // Transform frontend data to backend format
+      const trainerData = {
+        fullName: newTrainer.name,
+        phoneNumber: newTrainer.contact,
+        gender: newTrainer.gender,
+        branch: newTrainer.branch,
+        specialty: newTrainer.specialty,
+        schedule: newTrainer.schedule,
+        status: newTrainer.status,
+        createdBy: user?.fullName || 'Admin',
+        profileImage: newTrainer.profile_image
+      };
+      await createTrainer(trainerData);
+      await fetchTrainers(); // Refresh the list
+    } catch (err) {
+      console.error('Error adding trainer:', err);
+      // For now, just log the error. In a real app, show a toast or alert
+    }
   };
 
   const filtered = useMemo(() => {
@@ -31,7 +83,7 @@ const TrainersPage = () => {
       const matchesStatus = statusFilter === 'All' || trainer.status === statusFilter;
       return matchesQuery && matchesStatus;
     });
-  }, [query, statusFilter]);
+  }, [trainers, query, statusFilter]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
   const pageItems = filtered.slice((page - 1) * perPage, page * perPage);
@@ -100,11 +152,16 @@ const TrainersPage = () => {
       render: (value) => <Badge status={value} />
     },
     {
+      key: 'created_by',
+      label: 'Created By',
+      render: (value) => <span className="text-sm">{value}</span>
+    },
+    {
       key: 'actions',
       label: 'Action',
       render: (value, row) => (
         <button
-          onClick={() => navigate(`/trainers/${row.id}`)}
+          onClick={() => navigate(`/trainers/${encodeURIComponent(row.name)}`)}
           className="text-xs px-3 py-1.5 rounded border border-blue-600 dark:border-blue-500 hover:border-blue-500 dark:hover:border-blue-400 transition-colors text-blue-700 dark:text-blue-400 hover:text-blue-600 dark:hover:text-blue-300 font-medium"
         >
           Profile
