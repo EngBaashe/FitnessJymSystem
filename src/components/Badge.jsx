@@ -5,20 +5,20 @@ const Badge = ({ status }) => {
     switch (status) {
       case 'Paid':
       case 'Active':
-        return 'border-emerald-500/60 text-emerald-600 dark:border-emerald-500/50 dark:text-emerald-300';
+        return 'bg-emerald-500 text-white border-emerald-600';
       case 'Pending':
-        return 'border-amber-500/60 text-amber-600 dark:border-amber-500/60 dark:text-amber-300';
+        return 'bg-amber-500 text-white border-amber-600';
       case 'Overdue':
       case 'Inactive':
-        return 'border-red-500/60 text-red-600 dark:border-red-500/60 dark:text-red-300';
+        return 'bg-red-500 text-white border-red-600';
       default:
-        return 'border-gray-400 text-gray-600 dark:border-neutral-700 dark:text-neutral-300';
+        return 'bg-gray-500 text-white border-gray-600';
     }
   };
 
   return (
     <span
-      className={`inline-flex items-center px-2 py-0.5 rounded-full border text-[10px] ${getBadgeStyles()}`}
+      className={`inline-flex items-center px-4 py-2 rounded-full border text-sm font-normal shadow-sm ${getBadgeStyles()}`}
     >
       {status}
     </span>

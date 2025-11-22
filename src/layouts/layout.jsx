@@ -61,7 +61,7 @@ const Layout = () => {
             </button>
             <Link
               to="/settings"
-              className="h-8 w-8 rounded-full bg-gray-100 dark:bg-neutral-900 border border-gray-300 dark:border-neutral-600 flex items-center justify-center text-xs hover:border-gray-500 dark:hover:border-neutral-400 transition-colors"
+              className="h-10 w-10 rounded-full bg-gray-300 border border-gray-400 flex items-center justify-center text-lg font-bold text-gray-700 hover:bg-gray-400 hover:border-gray-500 transition-colors shadow-md"
             >
               ⚙
             </Link>

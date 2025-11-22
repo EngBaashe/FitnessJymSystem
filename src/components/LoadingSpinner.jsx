@@ -42,7 +42,7 @@ const LoadingSpinner = ({ fullScreen = true }) => {
             Fitness Jym
           </p>
           <p className="text-sm text-gray-600 dark:text-neutral-400">
-            <span className="dot-animation">Loading...</span>
+            {/* <span className="dot-animation">Loading...</span> */}
           </p>
         </div>
       </div>

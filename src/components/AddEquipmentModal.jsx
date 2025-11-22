@@ -34,7 +34,7 @@ const AddEquipmentModal = ({ isOpen, onClose, onAdd }) => {
     <Modal isOpen={isOpen} onClose={onClose} title="Add New Equipment" size="md">
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-sm font-medium text-neutral-300 mb-1">
+          <label className="block text-sm font-medium text-gray-700 dark:text-neutral-300 mb-1">
             Equipment Name *
           </label>
           <input
@@ -43,14 +43,14 @@ const AddEquipmentModal = ({ isOpen, onClose, onAdd }) => {
             value={formData.name}
             onChange={handleChange}
             required
-            className="w-full px-3 py-2 rounded-lg border border-neutral-700 bg-neutral-900 text-white placeholder-neutral-500 focus:border-neutral-500 focus:outline-none"
+            className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-black dark:text-white placeholder-gray-500 dark:placeholder-neutral-500 focus:border-gray-500 dark:focus:border-neutral-500 focus:outline-none"
             placeholder="Enter equipment name"
           />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-neutral-300 mb-1">
+            <label className="block text-sm font-medium text-gray-700 dark:text-neutral-300 mb-1">
               Zone *
             </label>
             <select
@@ -58,7 +58,7 @@ const AddEquipmentModal = ({ isOpen, onClose, onAdd }) => {
               value={formData.zone}
               onChange={handleChange}
               required
-              className="w-full px-3 py-2 rounded-lg border border-neutral-700 bg-neutral-900 text-white focus:border-neutral-500 focus:outline-none"
+              className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-black dark:text-white focus:border-gray-500 dark:focus:border-neutral-500 focus:outline-none"
             >
               <option value="Cardio">Cardio</option>
               <option value="Strength">Strength</option>
@@ -66,7 +66,7 @@ const AddEquipmentModal = ({ isOpen, onClose, onAdd }) => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-neutral-300 mb-1">
+            <label className="block text-sm font-medium text-gray-700 dark:text-neutral-300 mb-1">
               Status *
             </label>
             <select
@@ -74,7 +74,7 @@ const AddEquipmentModal = ({ isOpen, onClose, onAdd }) => {
               value={formData.status}
               onChange={handleChange}
               required
-              className="w-full px-3 py-2 rounded-lg border border-neutral-700 bg-neutral-900 text-white focus:border-neutral-500 focus:outline-none"
+              className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-black dark:text-white focus:border-gray-500 dark:focus:border-neutral-500 focus:outline-none"
             >
               <option value="Available">Available</option>
               <option value="Unavailable">Unavailable</option>
@@ -86,13 +86,13 @@ const AddEquipmentModal = ({ isOpen, onClose, onAdd }) => {
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-lg border border-neutral-700 text-neutral-300 hover:border-neutral-500 hover:text-white transition-colors"
+            className="px-4 py-2 rounded-lg border border-gray-300 dark:border-neutral-700 text-gray-700 dark:text-neutral-300 hover:border-gray-400 dark:hover:border-neutral-500 hover:text-black dark:hover:text-white transition-colors"
           >
             Cancel
           </button>
           <button
             type="submit"
-            className="px-4 py-2 rounded-lg bg-white dark:bg-neutral-800 text-black dark:text-white hover:bg-neutral-100 dark:hover:bg-neutral-700 transition-colors"
+            className="px-4 py-2 rounded-lg bg-black dark:bg-neutral-800 text-white dark:text-white hover:bg-gray-800 dark:hover:bg-neutral-700 transition-colors"
           >
             Add Equipment
           </button>

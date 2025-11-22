@@ -65,24 +65,16 @@ const EquipmentPage = () => {
   const pageItems = filtered.slice((page - 1) * perPage, page * perPage);
 
   const columns = [
-    {
-      key: 'number',
-      label: '#',
-      render: (value, row, index) => {
-        const globalIndex = (page - 1) * perPage + index + 1;
-        return <span className="text-neutral-500">{globalIndex}</span>;
-      }
-    },
     { key: 'name', label: 'Equipment' },
     { key: 'zone', label: 'Zone' },
     {
       key: 'status',
       label: 'Status',
       render: (value) => (
-        <span className={`px-2 py-1 rounded-full text-[10px] font-medium ${
+        <span className={`px-4 py-2 rounded-full text-sm font-normal shadow-sm ${
           value === 'Available'
-            ? 'bg-green-500/20 text-green-400 border border-green-500/30'
-            : 'bg-red-500/20 text-red-400 border border-red-500/30'
+            ? 'bg-green-500 text-white border border-green-600'
+            : 'bg-red-500 text-white border border-red-600'
         }`}>
           {value}
         </span>
@@ -92,10 +84,10 @@ const EquipmentPage = () => {
       key: 'actions',
       label: 'Actions',
       render: (value, row) => (
-        <div className="flex gap-1">
+        <div className="flex gap-2">
           <button
             onClick={() => handleDeleteEquipment(row.id)}
-            className="text-[10px] px-2 py-1 rounded border border-red-700 hover:border-red-500 transition-colors"
+            className="text-xs px-3 py-1.5 rounded border border-red-600 dark:border-red-500 hover:border-red-500 dark:hover:border-red-400 transition-colors text-red-700 dark:text-red-400 hover:text-red-600 dark:hover:text-red-300 font-medium"
           >
             Delete
           </button>
@@ -112,7 +104,7 @@ const EquipmentPage = () => {
         right={
           <button
             onClick={() => setIsAddModalOpen(true)}
-            className="text-[11px] px-3 py-1.5 rounded-full border border-neutral-700 hover:border-neutral-500 transition-colors"
+            className="text-sm px-4 py-2 rounded-lg bg-green-600 hover:bg-green-700 text-white font-medium transition-colors shadow-sm"
           >
             + Add equipment
           </button>
@@ -128,7 +120,7 @@ const EquipmentPage = () => {
       </div>
 
       <div className="flex-1 min-h-0 flex flex-col">
-        <Table columns={columns} data={pageItems} />
+        <Table columns={columns} data={pageItems} page={page} perPage={perPage} />
         <Pagination page={page} totalPages={totalPages} onChange={setPage} />
       </div>
 
@@ -154,7 +146,7 @@ const ProgramsPage = () => {
         title="Workout programs"
         subtitle="Standardized training templates"
         right={
-          <button className="text-[11px] px-3 py-1.5 rounded-full border border-neutral-700 hover:border-neutral-500 transition-colors">
+          <button className="text-sm px-4 py-2 rounded-lg bg-green-600 hover:bg-green-700 text-white font-medium transition-colors shadow-sm">
             + New program
           </button>
         }
@@ -178,7 +170,7 @@ const ClassesPage = () => {
         title="Class schedules"
         subtitle="Group classes by room and trainer"
         right={
-          <button className="text-[11px] px-3 py-1.5 rounded-full border border-neutral-700 hover:border-neutral-500 transition-colors">
+          <button className="text-sm px-4 py-2 rounded-lg bg-green-600 hover:bg-green-700 text-white font-medium transition-colors shadow-sm">
             + New class
           </button>
         }

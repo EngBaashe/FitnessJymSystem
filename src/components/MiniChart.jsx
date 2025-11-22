@@ -47,7 +47,7 @@ const MiniChart = ({
   };
 
   return (
-    <div className="w-full h-32 relative bg-gray-100/20 dark:bg-neutral-950/20 rounded-lg p-3">
+    <div className="w-full h-32 relative bg-gray-100/20 dark:bg-neutral-950/60 rounded-lg p-3">
       {/* Chart title and trend indicator */}
       <div className="flex items-center justify-between mb-2">
         <div className="text-[10px] text-gray-600 dark:text-neutral-400 font-medium flex items-center gap-1">

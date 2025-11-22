@@ -9,6 +9,7 @@ import SearchBar from '../../components/SearchBar.jsx';
 const PaymentsPage = () => {
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
+  const [isExporting, setIsExporting] = useState(false);
 
   const perPage = 10;
 
@@ -26,9 +27,16 @@ const PaymentsPage = () => {
   const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
   const pageItems = filtered.slice((page - 1) * perPage, page * perPage);
 
-  const handleExport = () => {
-    // Export current filtered data (not just current page)
-    exportToCSV(filtered, columns, `payments-export-${new Date().toISOString().split('T')[0]}.csv`);
+  const handleExport = async () => {
+    setIsExporting(true);
+    try {
+      // Export current filtered data (not just current page)
+      exportToCSV(filtered, columns, `payments-export-${new Date().toISOString().split('T')[0]}.csv`);
+      // Simulate some processing time
+      await new Promise(resolve => setTimeout(resolve, 1500));
+    } finally {
+      setTimeout(() => setIsExporting(false), 1000);
+    }
   };
 
   const columns = [
@@ -51,11 +59,11 @@ const PaymentsPage = () => {
       key: 'actions',
       label: 'Actions',
       render: (value, row) => (
-        <div className="flex gap-1">
-          <button className="text-[10px] px-2 py-1 rounded border border-green-700 hover:border-green-500 transition-colors">
+        <div className="flex gap-2">
+          <button className="text-xs px-3 py-1.5 rounded border border-green-600 dark:border-green-500 hover:border-green-500 dark:hover:border-green-400 transition-colors text-green-700 dark:text-green-400 hover:text-green-600 dark:hover:text-green-300 font-medium">
             Update
           </button>
-          <button className="text-[10px] px-2 py-1 rounded border border-red-700 hover:border-red-500 transition-colors">
+          <button className="text-xs px-3 py-1.5 rounded border border-red-600 dark:border-red-500 hover:border-red-500 dark:hover:border-red-400 transition-colors text-red-700 dark:text-red-400 hover:text-red-600 dark:hover:text-red-300 font-medium">
             Delete
           </button>
         </div>
@@ -69,20 +77,23 @@ const PaymentsPage = () => {
         title="Payments"
         subtitle="Billing history and outstanding balances"
         right={
-          <div className="flex gap-2">
-            <button className="text-[11px] px-3 py-1.5 rounded-full border border-neutral-700 hover:border-neutral-500 transition-colors">
-              Update
-            </button>
-            <button className="text-[11px] px-3 py-1.5 rounded-full border border-red-700 hover:border-red-500 transition-colors">
-              Delete
-            </button>
-            <button
-              onClick={handleExport}
-              className="text-[11px] px-3 py-1.5 rounded-full border border-neutral-700 hover:border-neutral-500 transition-colors"
-            >
-              Export
-            </button>
-          </div>
+          <button
+            onClick={handleExport}
+            disabled={isExporting}
+            className="text-sm px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-medium transition-all duration-200 shadow-sm disabled:cursor-not-allowed flex items-center gap-2"
+          >
+            {isExporting ? (
+              <>
+                <svg className="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Exporting...
+              </>
+            ) : (
+              'Export Data'
+            )}
+          </button>
         }
       />
 
@@ -95,7 +106,7 @@ const PaymentsPage = () => {
       </div>
 
       <div className="flex-1 min-h-0 flex flex-col">
-        <Table columns={columns} data={pageItems} />
+        <Table columns={columns} data={pageItems} page={page} perPage={perPage} />
         <Pagination page={page} totalPages={totalPages} onChange={setPage} />
       </div>
     </div>

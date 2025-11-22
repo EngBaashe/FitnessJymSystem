@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { trainers as initialTrainers } from '../../api';
 import SectionHeader from '../../components/SectionHeader.jsx';
 import Table from '../../components/Table.jsx';
@@ -8,8 +9,10 @@ import Pagination from '../../components/Pagination.jsx';
 import AddTrainerModal from '../../components/AddTrainerModal.jsx';
 
 const TrainersPage = () => {
+  const navigate = useNavigate();
   const [trainers, setTrainers] = useState(initialTrainers);
   const [query, setQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('All');
   const [page, setPage] = useState(1);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
@@ -20,50 +23,92 @@ const TrainersPage = () => {
   };
 
   const filtered = useMemo(() => {
-    return trainers.filter((trainer) =>
-      trainer.name.toLowerCase().includes(query.toLowerCase()) ||
-      trainer.specialty.toLowerCase().includes(query.toLowerCase())
-    );
-  }, [query]);
+    return trainers.filter((trainer) => {
+      const matchesQuery =
+        trainer.name.toLowerCase().includes(query.toLowerCase()) ||
+        trainer.specialty.toLowerCase().includes(query.toLowerCase()) ||
+        trainer.contact.toLowerCase().includes(query.toLowerCase());
+      const matchesStatus = statusFilter === 'All' || trainer.status === statusFilter;
+      return matchesQuery && matchesStatus;
+    });
+  }, [query, statusFilter]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
   const pageItems = filtered.slice((page - 1) * perPage, page * perPage);
 
+  const statusFilters = ['All', 'Active', 'Inactive'];
+
   const columns = [
     {
-      key: 'name',
-      label: 'Trainer',
+      key: 'profile_image',
+      label: 'Picture',
       render: (value, row) => (
-        <div className="flex items-center gap-2">
-          <div className="h-7 w-7 rounded-full border border-neutral-700 flex items-center justify-center text-[11px]">
-            {value.charAt(0)}
-          </div>
-          <div>
-            <div className="text-[11px]">{value}</div>
-            <div className="text-[10px] text-neutral-500">{row.specialty}</div>
-          </div>
+        <div className="w-10 h-10 rounded-full bg-gray-200 dark:bg-neutral-700 flex items-center justify-center overflow-hidden">
+          {value ? (
+            <img
+              src={value}
+              alt={`${row.name} profile`}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <svg
+              className="w-6 h-6 text-gray-400 dark:text-neutral-500"
+              fill="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+            </svg>
+          )}
         </div>
       )
+    },
+    {
+      key: 'name',
+      label: 'Name',
+      render: (value) => <span className="text-sm font-medium">{value}</span>
+    },
+    {
+      key: 'contact',
+      label: 'Mobile',
+      render: (value) => <span className="text-sm">{value}</span>
+    },
+    {
+      key: 'branch',
+      label: 'Branch',
+      render: (value) => <span className="text-sm">{value}</span>
+    },
+    {
+      key: 'gender',
+      label: 'Gender',
+      render: (value) => (
+        <span className="text-sm capitalize">{value}</span>
+      )
+    },
+    {
+      key: 'specialty',
+      label: 'Specialty',
+      render: (value) => <span className="text-sm">{value}</span>
+    },
+    {
+      key: 'schedule',
+      label: 'Schedule',
+      render: (value) => <span className="text-sm">{value}</span>
     },
     {
       key: 'status',
       label: 'Status',
       render: (value) => <Badge status={value} />
     },
-    { key: 'schedule', label: 'Schedule' },
-    { key: 'contact', label: 'Contact' },
     {
       key: 'actions',
-      label: 'Actions',
+      label: 'Action',
       render: (value, row) => (
-        <div className="flex gap-1">
-          <button className="text-[10px] px-2 py-1 rounded border border-green-700 hover:border-green-500 transition-colors">
-            Edit
-          </button>
-          <button className="text-[10px] px-2 py-1 rounded border border-red-700 hover:border-red-500 transition-colors">
-            Delete
-          </button>
-        </div>
+        <button
+          onClick={() => navigate(`/trainers/${row.id}`)}
+          className="text-xs px-3 py-1.5 rounded border border-blue-600 dark:border-blue-500 hover:border-blue-500 dark:hover:border-blue-400 transition-colors text-blue-700 dark:text-blue-400 hover:text-blue-600 dark:hover:text-blue-300 font-medium"
+        >
+          Profile
+        </button>
       )
     }
   ];
@@ -76,23 +121,38 @@ const TrainersPage = () => {
         right={
           <button
             onClick={() => setIsAddModalOpen(true)}
-            className="text-[11px] px-3 py-1.5 rounded-full border border-neutral-700 hover:border-neutral-500 transition-colors"
+            className="text-sm px-4 py-2 rounded-lg bg-green-600 hover:bg-green-700 text-white font-medium transition-colors shadow-sm"
           >
             + New trainer
           </button>
         }
       />
 
-      <div className="mb-3">
+      <div className="flex flex-col sm:flex-row gap-2 sm:items-center mb-3">
         <SearchBar
           value={query}
           onChange={setQuery}
-          placeholder="Search by name or specialty"
+          placeholder="Search by name, specialty, or contact"
         />
+        <div className="flex gap-1">
+          {statusFilters.map((status) => (
+            <button
+              key={status}
+              onClick={() => setStatusFilter(status)}
+              className={`px-2.5 py-1 rounded-full text-[10px] border transition-colors ${
+                statusFilter === status
+                  ? 'border-black dark:border-white text-black dark:text-white'
+                  : 'border-gray-300 dark:border-neutral-800 text-gray-600 dark:text-neutral-400 hover:border-gray-400 dark:hover:border-neutral-500 hover:text-gray-800 dark:hover:text-neutral-100'
+              }`}
+            >
+              {status}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="flex-1 min-h-0 flex flex-col">
-        <Table columns={columns} data={pageItems} />
+        <Table columns={columns} data={pageItems} page={page} perPage={perPage} />
         <Pagination page={page} totalPages={totalPages} onChange={setPage} />
       </div>
 

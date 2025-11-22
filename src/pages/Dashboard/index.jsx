@@ -2,7 +2,7 @@ import React, { useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { statsData, members, trainers, payments } from '../../api';
 import { getWeeklyMemberGrowth, getMonthlyRevenue, formatChartData } from '../../utils/chartUtils';
-import { exportDashboardSnapshot } from '../../utils/exportUtils';
+import { exportToCSV } from '../../utils/exportUtils';
 import StatCard from '../../components/StatCard.jsx';
 import MiniChart from '../../components/MiniChart.jsx';
 import Table from '../../components/Table.jsx';
@@ -12,6 +12,7 @@ import SectionHeader from '../../components/SectionHeader.jsx';
 const DashboardPage = () => {
   const navigate = useNavigate();
   const dashboardRef = useRef(null);
+  const [isExporting, setIsExporting] = React.useState(false);
   const latestMembers = members.slice(0, 5);
   const latestPayments = payments.slice(0, 5);
 
@@ -25,8 +26,52 @@ const DashboardPage = () => {
   const monthLabels = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8'];
 
   const handleExportSnapshot = async () => {
-    if (dashboardRef.current) {
-      await exportDashboardSnapshot(dashboardRef.current);
+    setIsExporting(true);
+    try {
+      // Prepare dashboard data for export
+      const dashboardData = [
+        // Stats data
+        { section: 'Statistics', metric: 'Total Members', value: statsData[0]?.value || 0 },
+        { section: 'Statistics', metric: 'Active Members', value: statsData[1]?.value || 0 },
+        { section: 'Statistics', metric: 'Total Revenue', value: statsData[2]?.value || 0 },
+        { section: 'Statistics', metric: 'Monthly Growth', value: statsData[3]?.value || 0 },
+        // Recent members
+        ...latestMembers.map(member => ({
+          section: 'Recent Members',
+          metric: 'Name',
+          value: member.full_name,
+          type: member.membership_type,
+          status: member.status,
+          joined: member.join_date
+        })),
+        // Recent payments
+        ...latestPayments.map(payment => {
+          const member = members.find(m => m.member_id === payment.member_id);
+          return {
+            section: 'Recent Payments',
+            metric: 'Member',
+            value: member ? member.full_name : 'Unknown',
+            amount: `${payment.currency} ${payment.amount}`,
+            type: payment.payment_type,
+            date: payment.payment_date
+          };
+        })
+      ];
+
+      const exportColumns = [
+        { key: 'section', label: 'Section' },
+        { key: 'metric', label: 'Metric' },
+        { key: 'value', label: 'Value' },
+        { key: 'type', label: 'Type' },
+        { key: 'status', label: 'Status' },
+        { key: 'joined', label: 'Joined' },
+        { key: 'amount', label: 'Amount' },
+        { key: 'date', label: 'Date' }
+      ];
+
+      exportToCSV(dashboardData, exportColumns, `dashboard-data-${new Date().toISOString().split('T')[0]}.csv`);
+    } finally {
+      setTimeout(() => setIsExporting(false), 1000);
     }
   };
 
@@ -65,16 +110,27 @@ const DashboardPage = () => {
         right={
           <button
             onClick={handleExportSnapshot}
-            className="text-[11px] px-3 py-1.5 rounded-full border border-gray-300 dark:border-neutral-700 hover:border-gray-500 dark:hover:border-neutral-500 transition-colors"
+            disabled={isExporting}
+            className="text-sm px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-medium transition-all duration-200 shadow-sm disabled:cursor-not-allowed flex items-center gap-2"
           >
-            Export snapshot
+            {isExporting ? (
+              <>
+                <svg className="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Exporting...
+              </>
+            ) : (
+              'Export Data'
+            )}
           </button>
         }
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
         {statsData.map((stat, index) => (
-          <StatCard key={stat.id} index={index} {...stat} />
+          <StatCard key={stat.id} index={index} color={stat.color} {...stat} />
         ))}
       </div>
 

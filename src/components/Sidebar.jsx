@@ -2,11 +2,12 @@ import React, { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useUI } from '../context/UIContext.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
 
 const navLinkClass = ({ isActive }) => [
-  'group flex items-center gap-3 px-3 py-3 md:py-2 rounded-lg text-sm transition-all duration-200',
+  'group flex items-center gap-3 px-3 py-3 md:py-2 rounded-lg text-sm font-semibold transition-all duration-200',
   'hover:bg-gray-200/70 dark:hover:bg-neutral-900/70',
-  isActive ? 'bg-black text-white dark:bg-white dark:text-black shadow-[0_0_0_1px_rgba(0,0,0,0.12)] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.12)]' : 'text-gray-600 dark:text-neutral-300'
+  isActive ? 'bg-black text-white dark:bg-white dark:text-black shadow-[0_0_0_1px_rgba(0,0,0,0.12)] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.12)]' : 'text-gray-800 dark:text-neutral-200'
 ].join(' ');
 
 const SubLink = ({ to, label, collapsed, onClick }) => (
@@ -20,6 +21,7 @@ const SubLink = ({ to, label, collapsed, onClick }) => (
 
 const Sidebar = () => {
   const { sidebarCollapsed, toggleSidebar, toggleTheme, theme, closeMobileSidebar } = useUI();
+  const { logout } = useAuth();
   const navigate = useNavigate();
 
   const [mainExpanded, setMainExpanded] = useState(true);
@@ -75,7 +77,7 @@ const Sidebar = () => {
         </AnimatePresence>
         <button
           onClick={toggleSidebar}
-          className="h-10 w-10 md:h-8 md:w-8 rounded-full border border-gray-300 dark:border-neutral-700 flex items-center justify-center text-[12px] text-gray-600 dark:text-neutral-300 hover:border-gray-500 dark:hover:border-neutral-500 hover:text-black dark:hover:text-white hover:bg-gray-100 dark:hover:bg-neutral-800 transition-colors"
+          className="h-12 w-12 md:h-10 md:w-10 rounded-full border border-gray-300 dark:border-neutral-700 bg-black dark:bg-white flex items-center justify-center text-lg font-bold text-white dark:text-black hover:border-gray-500 dark:hover:border-neutral-500 hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors"
         >
           {sidebarCollapsed ? '›' : '‹'}
         </button>
@@ -88,13 +90,15 @@ const Sidebar = () => {
           className="w-full app-gradient-border rounded-xl overflow-hidden"
         >
           <div className="relative z-10 flex items-center gap-3 px-3 py-3 md:py-2 bg-gray-50/90 dark:bg-neutral-950/90">
-            <div className="h-7 w-7 rounded-full bg-black text-white dark:bg-white dark:text-black flex items-center justify-center text-[11px]">
-              A
+            <div className="h-7 w-7 rounded-full bg-black text-white dark:bg-white dark:text-black flex items-center justify-center">
+              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 2C13.1 2 14 2.9 14 4C14 5.1 13.1 6 12 6C10.9 6 10 5.1 10 4C10 2.9 10.9 2 12 2ZM21 9V7L15 1H5C3.89 1 3 1.89 3 3V21C3 22.11 3.89 23 5 23H19C20.11 23 21 22.11 21 21V9M19 9H14V4H19V9Z"/>
+              </svg>
             </div>
             {!sidebarCollapsed && (
               <div className="flex flex-col">
-                <span className="text-xs font-medium text-black dark:text-white">Eng Baashe</span>
-                <span className="text-[10px] text-gray-500 dark:text-neutral-400">Gym Administrator</span>
+                <span className="text-base font-semibold text-black dark:text-white">Eng Baashe</span>
+                <span className="text-xs font-medium text-gray-500 dark:text-neutral-400">Gym Administrator</span>
               </div>
             )}
           </div>
@@ -108,11 +112,11 @@ const Sidebar = () => {
           {!sidebarCollapsed && (
             <button
               onClick={() => setMainExpanded(!mainExpanded)}
-              className="w-full text-left text-[10px] uppercase tracking-[0.2em] text-gray-500 dark:text-neutral-500 px-2 mb-1.5 py-2 md:py-1 hover:text-gray-700 dark:hover:text-neutral-300 transition-colors flex items-center justify-between"
+              className="w-full text-left text-[10px] uppercase tracking-[0.2em] text-gray-700 dark:text-neutral-300 px-2 mb-1.5 py-2 md:py-1 hover:text-gray-900 dark:hover:text-neutral-100 transition-colors flex items-center justify-between font-semibold"
             >
               Main
-              <svg className={`w-2 h-2 transition-transform ${mainExpanded ? 'rotate-90' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+              <svg className={`w-3 h-3 transition-transform ${mainExpanded ? 'rotate-90' : ''}`} fill="none" stroke="currentColor" strokeWidth={3} viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
               </svg>
             </button>
           )}
@@ -143,11 +147,11 @@ const Sidebar = () => {
           {!sidebarCollapsed && (
             <button
               onClick={() => setReportsExpanded(!reportsExpanded)}
-              className="w-full text-left text-[10px] uppercase tracking-[0.2em] text-gray-500 dark:text-neutral-500 px-2 mb-1.5 py-2 md:py-1 hover:text-gray-700 dark:hover:text-neutral-300 transition-colors flex items-center justify-between"
+              className="w-full text-left text-[10px] uppercase tracking-[0.2em] text-gray-700 dark:text-neutral-300 px-2 mb-1.5 py-2 md:py-1 hover:text-gray-900 dark:hover:text-neutral-100 transition-colors flex items-center justify-between font-semibold"
             >
               Reports
-              <svg className={`w-2 h-2 transition-transform ${reportsExpanded ? 'rotate-90' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+              <svg className={`w-3 h-3 transition-transform ${reportsExpanded ? 'rotate-90' : ''}`} fill="none" stroke="currentColor" strokeWidth={3} viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
               </svg>
             </button>
           )}
@@ -179,11 +183,11 @@ const Sidebar = () => {
           {!sidebarCollapsed && (
             <button
               onClick={() => setGymExpanded(!gymExpanded)}
-              className="w-full text-left text-[10px] uppercase tracking-[0.2em] text-gray-500 dark:text-neutral-500 px-2 mb-1.5 py-2 md:py-1 hover:text-gray-700 dark:hover:text-neutral-300 transition-colors flex items-center justify-between"
+              className="w-full text-left text-[10px] uppercase tracking-[0.2em] text-gray-700 dark:text-neutral-300 px-2 mb-1.5 py-2 md:py-1 hover:text-gray-900 dark:hover:text-neutral-100 transition-colors flex items-center justify-between font-semibold"
             >
               Gym & Fitness
-              <svg className={`w-2 h-2 transition-transform ${gymExpanded ? 'rotate-90' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+              <svg className={`w-3 h-3 transition-transform ${gymExpanded ? 'rotate-90' : ''}`} fill="none" stroke="currentColor" strokeWidth={3} viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
               </svg>
             </button>
           )}
@@ -215,25 +219,21 @@ const Sidebar = () => {
       <div className="px-3 pb-3 pt-2 border-t border-gray-200 dark:border-neutral-700 space-y-1.5">
         <button
           onClick={toggleTheme}
-          className="w-full flex items-center justify-between px-3 py-3 md:py-2 rounded-lg border border-gray-300 dark:border-neutral-700 text-xs text-gray-600 dark:text-neutral-300 hover:border-gray-500 dark:hover:border-neutral-500 hover:text-black dark:hover:text-white transition-colors"
+          className="w-full flex items-center justify-between px-3 py-3 md:py-2 rounded-lg bg-gray-100 dark:bg-neutral-800 border border-gray-300 dark:border-neutral-700 text-xs text-gray-800 dark:text-neutral-200 hover:bg-gray-200 dark:hover:bg-neutral-700 hover:border-gray-400 dark:hover:border-neutral-600 hover:text-black dark:hover:text-white transition-colors"
         >
           <span className="flex items-center gap-2">
-            <span>{theme === 'dark' ? '🌙' : '☀️'}</span>
-            {!sidebarCollapsed && <span className="text-xs">Theme</span>}
+            <span className="text-lg">{theme === 'dark' ? '🌙' : '☀️'}</span>
+            {!sidebarCollapsed && <span className="text-xs font-medium">Theme</span>}
           </span>
           {!sidebarCollapsed && (
-            <span className="text-[10px] text-gray-500 dark:text-neutral-500 uppercase tracking-[0.18em]">
+            <span className="text-[10px] text-gray-600 dark:text-neutral-400 uppercase tracking-[0.18em] font-medium">
               {theme === 'dark' ? 'Dark' : 'Light'}
             </span>
           )}
         </button>
 
-        <NavLink to="/settings" className={`${navLinkClass} w-full justify-center bg-green-500 text-white hover:bg-green-600 dark:bg-green-600 dark:hover:bg-green-700`} onClick={closeMobileSidebar}>
-          <span>⚙</span>
-          {!sidebarCollapsed && <span className="text-xs">Settings</span>}
-        </NavLink>
         <button
-          onClick={() => { navigate('/login'); closeMobileSidebar(); }}
+          onClick={() => { logout(); navigate('/login'); closeMobileSidebar(); }}
           className="w-full flex items-center justify-center px-3 py-3 md:py-2 rounded-lg bg-red-500 text-xs text-white hover:bg-red-600 dark:bg-red-600 dark:hover:bg-red-700 transition-colors"
         >
           {!sidebarCollapsed ? 'Logout' : '⏻'}
