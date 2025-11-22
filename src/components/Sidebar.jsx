@@ -21,7 +21,7 @@ const SubLink = ({ to, label, collapsed, onClick }) => (
 
 const Sidebar = () => {
   const { sidebarCollapsed, toggleSidebar, toggleTheme, theme, closeMobileSidebar } = useUI();
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
   const navigate = useNavigate();
 
   const [mainExpanded, setMainExpanded] = useState(true);
@@ -97,7 +97,7 @@ const Sidebar = () => {
             </div>
             {!sidebarCollapsed && (
               <div className="flex flex-col">
-                <span className="text-base font-semibold text-black dark:text-white">Eng Baashe</span>
+                <span className="text-base font-semibold text-black dark:text-white">{user?.fullName || 'Admin'}</span>
                 <span className="text-xs font-medium text-gray-500 dark:text-neutral-400">Gym Administrator</span>
               </div>
             )}

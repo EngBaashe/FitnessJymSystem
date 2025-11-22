@@ -68,9 +68,9 @@ const AuthProvider = ({ children }) => {
     }
   };
 
-  const register = async (name, email, password) => {
+  const register = async (fullName, email, password) => {
     try {
-      const data = await registerUser(name, email, password);
+      const data = await registerUser(fullName, email, password);
       const { token: newToken, user: userData } = data;
 
       // Store in localStorage

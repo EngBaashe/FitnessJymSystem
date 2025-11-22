@@ -7,7 +7,7 @@ const RegisterPage = () => {
   const navigate = useNavigate();
   const { register } = useAuth();
   const [formData, setFormData] = useState({
-    name: '',
+    fullName: '',
     email: '',
     password: '',
     confirmPassword: ''
@@ -19,6 +19,14 @@ const RegisterPage = () => {
     setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
+  const validatePassword = (password) => {
+    if (password.length < 8) return 'Password must be at least 8 characters long';
+    if (!/[A-Z]/.test(password)) return 'Password must contain at least one uppercase letter';
+    if (!/[a-z]/.test(password)) return 'Password must contain at least one lowercase letter';
+    if (!/\d/.test(password)) return 'Password must contain at least one number';
+    return null;
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
@@ -28,9 +36,15 @@ const RegisterPage = () => {
       return;
     }
 
+    const passwordError = validatePassword(formData.password);
+    if (passwordError) {
+      setError(passwordError);
+      return;
+    }
+
     setLoading(true);
 
-    const result = await register(formData.name, formData.email, formData.password);
+    const result = await register(formData.fullName, formData.email, formData.password);
 
     if (result.success) {
       navigate('/dashboard');
@@ -78,8 +92,8 @@ const RegisterPage = () => {
               <input
                 required
                 type="text"
-                name="name"
-                value={formData.name}
+                name="fullName"
+                value={formData.fullName}
                 onChange={handleChange}
                 className="w-full bg-white dark:bg-black border border-gray-300 dark:border-neutral-800 rounded-xl px-4 py-3 text-sm text-black dark:text-neutral-100 placeholder:text-gray-500 dark:placeholder:text-neutral-500 focus:outline-none focus:border-gray-500 dark:focus:border-neutral-500 transition-colors"
                 placeholder="Enter your full name"

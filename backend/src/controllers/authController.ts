@@ -1,14 +1,14 @@
 import { Request, Response } from "express";
-import prisma from "../lib/prisma";
-import bcrypt from "bcryptjs";
+import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
+import { createUser, findUserByEmail, findUserById } from "../models/AuthModel.js";
 
-export async function login(req: Request, res: Response) {
+export const login = async (req: Request, res: Response) => {
   try {
     const { email, password } = req.body;
     if (!email || !password) return res.status(400).json({ message: "Email and password required" });
 
-    const user = await prisma.user.findUnique({ where: { email } });
+    const user = await findUserByEmail(email);
     if (!user) return res.status(404).json({ message: "User not found" });
 
     const match = await bcrypt.compare(password, user.passwordHash);
@@ -20,39 +20,45 @@ export async function login(req: Request, res: Response) {
       expiresIn: "7d",
     });
 
-    res.json({ token, role: user.role });
+    res.json({ token, user: { id: user.id, email: user.email, fullName: user.fullName, role: user.role } });
   } catch (err) {
     res.status(500).json({ message: "Login error", error: err });
   }
-}
+};
 
+export const register = async (req: Request, res: Response) => {
+  try {
+    const { fullName, email, password } = req.body;
+    if (!fullName || !email || !password) return res.status(400).json({ message: "Full name, email and password required" });
+    const existingUser = await findUserByEmail(email);
+    if (existingUser) return res.status(400).json({ message: "User already exists" });
+    const newUser = await createUser(fullName, email, password);
+    const token = jwt.sign({ id: newUser.id, role: newUser.role }, process.env.JWT_SECRET || "", {
+      expiresIn: "7d",
+    });
+    res.status(201).json({ message: "User registered", token, user: { id: newUser.id, email: newUser.email, fullName: newUser.fullName, role: newUser.role } });
+  } catch (err) {
+    res.status(500).json({ message: "Registration error", error: err });
+  }
+};
 
-// export async function register(req: Request, res: Response) {
-//   try {
-//     const { email, password } = req.body;
-//     if (!email || !password) return res.status(400).json({ message: "Email and password required" });
-//     const existingUser = await prisma.user.findUnique({ where: { email } });
-//     if (existingUser) return res.status(400).json({ message: "User already exists" });
-//     const passwordHash = await bcrypt.hash(password, 10);
-//     const newUser = await prisma.user.create({
-//       data: { email, passwordHash, role: "ADMIN" },
-//     });
-//     res.status(201).json({ message: "User registered", userId: newUser.id });
-//   } catch (err) {
-//     res.status(500).json({ message: "Registration error", error: err });
-//   }
-// }
+export const logout = async (req: Request, res: Response) => {
+  try {
+    // For stateless JWT, logout is handled on the client side
+    // But we can add token to a blacklist if needed in the future
+    res.json({ message: "Logged out successfully" });
+  } catch (err) {
+    res.status(500).json({ message: "Logout error", error: err });
+  }
+};
 
-export async function getProfile(req: Request, res: Response) {
+export const getProfile = async (req: Request, res: Response) => {
   try {
     const userId = (req as any).user.id;
-    const user = await prisma.user.findUnique({
-      where: { id: userId },
-      select: { id: true, email: true, role: true, createdAt: true }, 
-    });
+    const user = await findUserById(userId);
     if (!user) return res.status(404).json({ message: "User not found" });
     res.json({ user });
   } catch (err) {
     res.status(500).json({ message: "Profile retrieval error", error: err });
   }
-}
+};

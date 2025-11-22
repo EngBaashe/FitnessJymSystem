@@ -20,9 +20,9 @@ export const loginUser = async (email, password) => {
   }
 };
 
-export const registerUser = async (name, email, password) => {
+export const registerUser = async (fullName, email, password) => {
   try {
-    const response = await api.post('/auth/register', { name, email, password });
+    const response = await api.post('/auth/register', { fullName, email, password });
     return response.data;
   } catch (error) {
     const message = error.response?.data?.message || 'Registration failed';

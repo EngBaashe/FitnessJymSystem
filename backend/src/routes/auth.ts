@@ -1,5 +1,9 @@
 import express from "express";
-import { login } from "../controllers/authController";
+import { login, register, logout, getProfile } from "../controllers/authController.js";
+import verifyAdmin from "../middleware/verifyAdmin.js";
 const router = express.Router();
 router.post("/login", login);
+router.post("/register", register);
+router.post("/logout", logout);
+router.get("/profile", verifyAdmin, getProfile);
 export default router;
