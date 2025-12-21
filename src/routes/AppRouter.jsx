@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import Layout from '../layouts/layout.jsx';
 import LoginPage from '../pages/Login/index.jsx';
 import RegisterPage from '../pages/Register/index.jsx';
+import NotFoundPage from '../pages/NotFound/index.jsx';
 import DashboardPage from '../pages/Dashboard/index.jsx';
 import MembersPage from '../pages/Members/index.jsx';
 import MemberProfilePage from '../pages/MemberProfile/index.jsx';
@@ -63,7 +64,7 @@ const AppRouter = () => {
         <Route path="settings" element={<SettingsPage />} />
       </Route>
 
-      <Route path="*" element={<Navigate to="/login" replace />} />
+      <Route path="*" element={<ProtectedRoute><NotFoundPage /></ProtectedRoute>} />
     </Routes>
   );
 };
